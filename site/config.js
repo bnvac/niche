@@ -5,7 +5,7 @@ window.REEL_CONFIG = {
   tagline: "things worth looking at",
 
   timing: {
-    flashMs: 130,        // time each image stays up
+    flashMs: 160,        // time each image stays up
     flashJitter: 0,      // +/- fraction of flashMs; 0 keeps a steady beat
     burstLength: 0,      // images per burst before a hold; 0 means never hold
     holdMs: 1400,        // hold length when burstLength > 0
@@ -59,6 +59,11 @@ window.REEL_CONFIG = {
     { src: "img/caribbean-beach.webp", alt: "Palm-lined Caribbean beach under a green hill" },
     { src: "img/libya-2015.webp", alt: "Masked militants marching captives in orange along a Libyan beach, 2015" },
     { src: "img/dc-protest.webp", alt: "Protest march with hand-painted banners in Washington" },
-    { src: "img/cecot.webp", alt: "Officials walking through a new prison cellblock lined with riot police" }
+    { src: "img/cecot.webp", alt: "Officials walking through a new prison cellblock lined with riot police" },
+    { src: "img/wired-girl.webp", alt: "Anime girl tangled in cables under blue light" },
+    { src: "img/little-nellie.webp", alt: "Elderly pilot seated in a yellow autogyro marked 007" },
+    { src: "img/rooftop-1992.webp", alt: "Two men with rifles guarding a rooftop, Los Angeles 1992" },
+    { src: "img/mavericks.webp", alt: "Surfer dropping down a huge wave" },
+    { src: "img/wikipedia.webp", alt: "The Wikipedia portal page" }
   ]
 };
