@@ -64,6 +64,10 @@ window.REEL_CONFIG = {
     { src: "img/little-nellie.webp", alt: "Elderly pilot seated in a yellow autogyro marked 007" },
     { src: "img/rooftop-1992.webp", alt: "Two men with rifles guarding a rooftop, Los Angeles 1992" },
     { src: "img/mavericks.webp", alt: "Surfer dropping down a huge wave" },
-    { src: "img/wikipedia.webp", alt: "The Wikipedia portal page" }
+    { src: "img/wikipedia.webp", alt: "The Wikipedia portal page" },
+    { src: "img/korea-1951.webp", alt: "Girl carrying her brother past a tank, Korea 1951" },
+    { src: "img/korea-night.webp", alt: "Korean peninsula at night from orbit, the North dark" },
+    { src: "img/korea-ridge.webp", alt: "Soldiers filing along a steep ridge in Korea" },
+    { src: "img/desert-host.webp", alt: "Lone figure raising a fist before a vast desert crowd" }
   ]
 };

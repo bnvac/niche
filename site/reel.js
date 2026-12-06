@@ -34,16 +34,19 @@
   // Load every image in the background. The reel starts once startAfter of them
   // are decoded; later ones join the rotation as they arrive, in config order.
   const loaded = [];
+  const picker = core.createPicker(rng);
   let started = false;
   let failed = 0;
   const startAfter = Math.min(cfg.timing.startAfter ?? 4, cfg.images.length);
 
-  cfg.images.forEach(({ src, alt }) => {
+  // Load in a random order each visit so the opening frames differ too.
+  core.shuffle(cfg.images, rng).forEach(({ src, alt }) => {
     const el = new Image();
     el.src = src;
     el.decode().then(
       () => {
         loaded.push({ src, alt, aspect: el.naturalWidth / el.naturalHeight });
+        picker.add(loaded.length - 1);
         if (!started && loaded.length >= startAfter) start();
       },
       () => {
@@ -64,23 +67,13 @@
     status.textContent = "";
     document.body.classList.add("ready");
 
-    // A fresh shuffled pass whenever more images have arrived.
-    let deckSize = 0;
-    let deck = null;
-    const nextIndex = () => {
-      if (loaded.length !== deckSize) {
-        deckSize = loaded.length;
-        deck = core.createDeck(deckSize, rng);
-      }
-      return deck();
-    };
     const cards = [];
     let step = 0;
     let timer = null;
     let paused = false;
 
     function show() {
-      const item = loaded[nextIndex()];
+      const item = loaded[picker.next()];
       const rect = stage.getBoundingClientRect();
       const p = core.placeCard({
         stageW: rect.width,

@@ -6,25 +6,37 @@ const core = require(path.join(__dirname, "..", "site", "reel-core.js"));
 const stack = { maxCards: 6, minSize: 0.42, maxSize: 0.62, spread: 0.16, maxTiltDeg: 0 };
 const timing = { flashMs: 130, flashJitter: 0.35, burstLength: 9, holdMs: 1400, reducedMotionMs: 2600 };
 
-test("deck shows every image once per pass and never repeats back to back", () => {
+test("picker never repeats within the recent window and reaches every image", () => {
   const rng = core.mulberry32(1);
-  const next = core.createDeck(5, rng);
-  let prev = -1;
-  for (let pass = 0; pass < 50; pass++) {
-    const seen = new Set();
-    for (let i = 0; i < 5; i++) {
-      const v = next();
-      assert.notEqual(v, prev);
-      seen.add(v);
-      prev = v;
-    }
-    assert.equal(seen.size, 5);
+  const p = core.createPicker(rng);
+  for (let i = 0; i < 40; i++) p.add(i);
+  const window = Math.floor(40 * 0.6);
+  const seen = [];
+  const counts = new Array(40).fill(0);
+  for (let k = 0; k < 4000; k++) {
+    const v = p.next();
+    assert.ok(!seen.slice(-window).includes(v), `repeat of ${v} within ${window}`);
+    seen.push(v);
+    counts[v]++;
   }
+  assert.ok(Math.min(...counts) > 50, "every image shows regularly");
 });
 
-test("deck of one keeps returning the only image", () => {
-  const next = core.createDeck(1, core.mulberry32(2));
-  assert.deepEqual([next(), next(), next()], [0, 0, 0]);
+test("picker order is not a fixed cycle", () => {
+  const p = core.createPicker(core.mulberry32(2));
+  for (let i = 0; i < 20; i++) p.add(i);
+  const a = Array.from({ length: 20 }, () => p.next()).join();
+  const b = Array.from({ length: 20 }, () => p.next()).join();
+  assert.notEqual(a, b);
+});
+
+test("picker handles a pool that grows mid-run and a pool of one", () => {
+  const p = core.createPicker(core.mulberry32(3));
+  p.add(0);
+  assert.deepEqual([p.next(), p.next()], [0, 0]);
+  for (let i = 1; i < 10; i++) p.add(i);
+  const got = new Set(Array.from({ length: 200 }, () => p.next()));
+  assert.equal(got.size, 10);
 });
 
 test("delay holds at the end of each burst and stays within jitter otherwise", () => {

@@ -27,21 +27,26 @@
     return out;
   }
 
-  // Endless sequence of indices 0..n-1. Each pass is a fresh shuffle, so every
-  // image shows once per pass, and the same image never appears twice in a row.
-  function createDeck(n, rng) {
-    if (!Number.isInteger(n) || n < 1) throw new Error("deck needs at least one item");
-    let order = [];
-    let last = -1;
-    return function next() {
-      if (order.length === 0) {
-        order = shuffle([...Array(n).keys()], rng);
-        if (n > 1 && order[order.length - 1] === last) {
-          [order[0], order[order.length - 1]] = [order[order.length - 1], order[0]];
-        }
-      }
-      last = order.pop();
-      return last;
+  // Random picker over a pool that can grow while running. Each pick is uniform
+  // over the items NOT among the most recent ones, so the order has no pattern
+  // and nothing comes back soon. recentFraction sets how much of the pool is
+  // locked out after showing (0.6 = the last 60% shown can't be picked).
+  function createPicker(rng, recentFraction = 0.6) {
+    const items = [];
+    const recent = [];
+    return {
+      add(item) { items.push(item); },
+      size() { return items.length; },
+      next() {
+        if (items.length === 0) throw new Error("picker is empty");
+        const window = Math.min(items.length - 1, Math.floor(items.length * recentFraction));
+        while (recent.length > window) recent.shift();
+        const blocked = new Set(recent);
+        const open = items.filter((x) => !blocked.has(x));
+        const pick = open[Math.floor(rng() * open.length)];
+        recent.push(pick);
+        return pick;
+      },
     };
   }
 
@@ -112,5 +117,5 @@
     return errors;
   }
 
-  return { mulberry32, shuffle, createDeck, nextDelay, placeCard, validateConfig };
+  return { mulberry32, shuffle, createPicker, nextDelay, placeCard, validateConfig };
 });
