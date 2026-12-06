@@ -71,6 +71,9 @@ window.REEL_CONFIG = {
     { src: "img/desert-host.webp", alt: "Lone figure raising a fist before a vast desert crowd" },
     { src: "img/eng-f1-vonbraun.webp", alt: "Wernher von Braun beneath the Saturn V first-stage F-1 engines" },
     { src: "img/eng-webb-mirror.webp", alt: "Webb telescope's gold mirror inside a test chamber" },
-    { src: "img/eng-sr71.webp", alt: "SR-71 Blackbird over snowy mountains" }
+    { src: "img/eng-sr71.webp", alt: "SR-71 Blackbird over snowy mountains" },
+    { src: "img/eng-cms.webp", alt: "The CMS particle detector opened up in its cavern at CERN" },
+    { src: "img/eng-saturn-v.webp", alt: "Saturn V lifting off with Apollo 11, seen from the tower" },
+    { src: "img/eng-crawler.webp", alt: "NASA crawler-transporter beside a pickup truck for scale" }
   ]
 };

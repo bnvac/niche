@@ -16,4 +16,9 @@ copyrighted).
 | eng-f1-vonbraun.webp | S-IC engines and Von Braun.jpg | Public domain (NASA) |
 | eng-webb-mirror.webp | James Webb Primary Mirror.jpg | Public domain (NASA) |
 | eng-sr71.webp | Lockheed SR-71 Blackbird.jpg | Public domain (USAF) |
+| trenton.webp | Battle of Trenton by Charles McBarron.jpg | Public domain (US Army) |
+| declaration.webp | Declaration of Independence (1819), by John Trumbull.jpg | Public domain |
+| eng-cms.webp | CERN LHC CMS 11.jpg | CC BY-SA 4.0: credit the photographer named on the Commons page |
+| eng-saturn-v.webp | Launch of the Saturn V with Apollo 11 (48300001196).jpg | Public domain (NASA) |
+| eng-crawler.webp | Crawler-Transporter.jpg | Public domain (NASA) |
 | wikipedia.webp | Rendered from www.wikipedia.org | Wikipedia logo is a Wikimedia trademark |
