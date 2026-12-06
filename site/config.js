@@ -5,7 +5,7 @@ window.REEL_CONFIG = {
   tagline: "things worth looking at",
 
   timing: {
-    flashMs: 160,        // time each image stays up
+    flashMs: 220,        // time each image stays up
     flashJitter: 0,      // +/- fraction of flashMs; 0 keeps a steady beat
     burstLength: 0,      // images per burst before a hold; 0 means never hold
     holdMs: 1400,        // hold length when burstLength > 0
@@ -68,6 +68,9 @@ window.REEL_CONFIG = {
     { src: "img/korea-1951.webp", alt: "Girl carrying her brother past a tank, Korea 1951" },
     { src: "img/korea-night.webp", alt: "Korean peninsula at night from orbit, the North dark" },
     { src: "img/korea-ridge.webp", alt: "Soldiers filing along a steep ridge in Korea" },
-    { src: "img/desert-host.webp", alt: "Lone figure raising a fist before a vast desert crowd" }
+    { src: "img/desert-host.webp", alt: "Lone figure raising a fist before a vast desert crowd" },
+    { src: "img/eng-f1-vonbraun.webp", alt: "Wernher von Braun beneath the Saturn V first-stage F-1 engines" },
+    { src: "img/eng-webb-mirror.webp", alt: "Webb telescope's gold mirror inside a test chamber" },
+    { src: "img/eng-sr71.webp", alt: "SR-71 Blackbird over snowy mountains" }
   ]
 };
