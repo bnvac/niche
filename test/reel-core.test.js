@@ -1,0 +1,68 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const core = require(path.join(__dirname, "..", "site", "reel-core.js"));
+
+const stack = { maxCards: 6, minSize: 0.42, maxSize: 0.62, spread: 0.16, maxTiltDeg: 0 };
+const timing = { flashMs: 130, flashJitter: 0.35, burstLength: 9, holdMs: 1400, reducedMotionMs: 2600 };
+
+test("deck shows every image once per pass and never repeats back to back", () => {
+  const rng = core.mulberry32(1);
+  const next = core.createDeck(5, rng);
+  let prev = -1;
+  for (let pass = 0; pass < 50; pass++) {
+    const seen = new Set();
+    for (let i = 0; i < 5; i++) {
+      const v = next();
+      assert.notEqual(v, prev);
+      seen.add(v);
+      prev = v;
+    }
+    assert.equal(seen.size, 5);
+  }
+});
+
+test("deck of one keeps returning the only image", () => {
+  const next = core.createDeck(1, core.mulberry32(2));
+  assert.deepEqual([next(), next(), next()], [0, 0, 0]);
+});
+
+test("delay holds at the end of each burst and stays within jitter otherwise", () => {
+  const rng = core.mulberry32(3);
+  for (let step = 1; step <= 90; step++) {
+    const d = core.nextDelay(timing, step, rng);
+    if (step % 9 === 0) assert.equal(d, 1400);
+    else assert.ok(d >= 130 * 0.65 - 1 && d <= 130 * 1.35 + 1, `step ${step}: ${d}`);
+  }
+});
+
+test("cards always fit inside the stage, for any aspect and stage shape", () => {
+  const rng = core.mulberry32(4);
+  for (const [stageW, stageH] of [[1440, 900], [390, 844], [800, 800]]) {
+    for (const aspect of [0.4, 0.75, 1, 1.78, 2.4]) {
+      for (let i = 0; i < 200; i++) {
+        const p = core.placeCard({ stageW, stageH, aspect, stack, rng });
+        assert.ok(p.x >= 0 && p.y >= 0, "inside top-left");
+        assert.ok(p.x + p.w <= stageW && p.y + p.h <= stageH, "inside bottom-right");
+        assert.ok(Math.abs(p.w / p.h - aspect) < 0.05, "keeps aspect ratio");
+      }
+    }
+  }
+});
+
+test("shipped config is valid", () => {
+  global.window = {};
+  require(path.join(__dirname, "..", "site", "config.js"));
+  assert.deepEqual(core.validateConfig(global.window.REEL_CONFIG), []);
+});
+
+test("validation reports bad values instead of accepting them", () => {
+  const errs = core.validateConfig({
+    timing: { ...timing, flashMs: -5 },
+    stack: { ...stack, minSize: 0.9, maxSize: 0.5 },
+    images: [{ alt: "no src" }],
+  });
+  assert.ok(errs.some((e) => e.startsWith("timing.flashMs")));
+  assert.ok(errs.some((e) => e.includes("minSize must not exceed")));
+  assert.ok(errs.some((e) => e.startsWith("images[0].src")));
+});

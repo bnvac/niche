@@ -1,0 +1,113 @@
+// Pure logic for the image reel: no DOM access, so it can be unit tested in Node.
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.ReelCore = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  // Small seeded PRNG so tests are deterministic. Returns floats in [0, 1).
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(items, rng) {
+    const out = items.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  // Endless sequence of indices 0..n-1. Each pass is a fresh shuffle, so every
+  // image shows once per pass, and the same image never appears twice in a row.
+  function createDeck(n, rng) {
+    if (!Number.isInteger(n) || n < 1) throw new Error("deck needs at least one item");
+    let order = [];
+    let last = -1;
+    return function next() {
+      if (order.length === 0) {
+        order = shuffle([...Array(n).keys()], rng);
+        if (n > 1 && order[order.length - 1] === last) {
+          [order[0], order[order.length - 1]] = [order[order.length - 1], order[0]];
+        }
+      }
+      last = order.pop();
+      return last;
+    };
+  }
+
+  // Delay before the next image. step counts images shown so far (1-based).
+  function nextDelay(timing, step, rng) {
+    if (timing.burstLength > 0 && step % timing.burstLength === 0) return timing.holdMs;
+    const jitter = (rng() * 2 - 1) * timing.flashJitter;
+    return Math.max(16, Math.round(timing.flashMs * (1 + jitter)));
+  }
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  // Where and how big a card goes. aspect = width / height of the image.
+  // Cards cluster around the center, offset enough to overlap without hiding.
+  function placeCard({ stageW, stageH, aspect, stack, rng }) {
+    const shortSide = Math.min(stageW, stageH);
+    const size = stack.minSize + rng() * (stack.maxSize - stack.minSize);
+    const longest = shortSide * size * 1.35;
+
+    let w = aspect >= 1 ? longest : longest * aspect;
+    let h = aspect >= 1 ? longest / aspect : longest;
+    const fit = Math.min(1, (stageW * 0.92) / w, (stageH * 0.92) / h);
+    w *= fit;
+    h *= fit;
+
+    const cx = stageW / 2 + (rng() * 2 - 1) * stack.spread * stageW;
+    const cy = stageH / 2 + (rng() * 2 - 1) * stack.spread * stageH;
+    const x = clamp(cx - w / 2, 0, stageW - w);
+    const y = clamp(cy - h / 2, 0, stageH - h);
+    const rot = (rng() * 2 - 1) * (stack.maxTiltDeg || 0);
+
+    return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), rot };
+  }
+
+  // Fail fast on a broken config instead of animating garbage.
+  function validateConfig(cfg) {
+    const errors = [];
+    const num = (path, v, min, max) => {
+      if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max) {
+        errors.push(`${path} must be a number between ${min} and ${max} (got ${JSON.stringify(v)})`);
+      }
+    };
+    if (!cfg || typeof cfg !== "object") return ["REEL_CONFIG is missing"];
+    const t = cfg.timing || {};
+    num("timing.flashMs", t.flashMs, 16, 10000);
+    num("timing.flashJitter", t.flashJitter, 0, 0.9);
+    num("timing.burstLength", t.burstLength, 0, 1000);
+    num("timing.holdMs", t.holdMs, 0, 60000);
+    num("timing.reducedMotionMs", t.reducedMotionMs, 200, 60000);
+    const s = cfg.stack || {};
+    num("stack.maxCards", s.maxCards, 1, 50);
+    num("stack.minSize", s.minSize, 0.05, 1);
+    num("stack.maxSize", s.maxSize, 0.05, 1);
+    num("stack.spread", s.spread, 0, 0.5);
+    num("stack.maxTiltDeg", s.maxTiltDeg ?? 0, 0, 45);
+    if (s.minSize > s.maxSize) errors.push("stack.minSize must not exceed stack.maxSize");
+    if (!Array.isArray(cfg.images) || cfg.images.length === 0) {
+      errors.push("images must be a non-empty list");
+    } else {
+      cfg.images.forEach((img, i) => {
+        if (!img || typeof img.src !== "string" || !img.src) errors.push(`images[${i}].src is required`);
+        if (!img || typeof img.alt !== "string") errors.push(`images[${i}].alt is required (use "" for decorative)`);
+      });
+    }
+    return errors;
+  }
+
+  return { mulberry32, shuffle, createDeck, nextDelay, placeCard, validateConfig };
+});

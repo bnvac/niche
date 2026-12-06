@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ben Vaccaro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <div id="stage" aria-hidden="true"></div>
+
+    <header class="label">
+      <h1 id="name"></h1>
+      <p id="tagline"></p>
+    </header>
+
+    <p id="status" class="status" role="status">loading</p>
+    <p class="hint" aria-hidden="true">click or space to pause</p>
+
+    <section class="visually-hidden">
+      <h2>Images in the reel</h2>
+      <ul id="alt-list"></ul>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="reel-core.js"></script>
+  <script src="reel.js"></script>
+</body>
+</html>

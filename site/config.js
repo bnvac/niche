@@ -1,0 +1,46 @@
+// Site configuration. Everything you would tweak lives here, not in reel.js.
+// Loaded as a plain script so the page also works when opened from disk.
+window.REEL_CONFIG = {
+  name: "Ben Vaccaro",
+  tagline: "things worth looking at",
+
+  timing: {
+    flashMs: 130,        // average time between new images during a burst
+    flashJitter: 0.35,   // +/- fraction of flashMs, so the rhythm is not mechanical
+    burstLength: 9,      // images per burst before a pause
+    holdMs: 1400,        // pause on the last image of a burst
+    reducedMotionMs: 2600 // interval used when the visitor prefers reduced motion
+  },
+
+  stack: {
+    maxCards: 6,         // how many images stay visible at once (oldest drop off)
+    minSize: 0.42,       // card size as a fraction of the stage's shorter side
+    maxSize: 0.62,
+    spread: 0.16,        // how far cards wander from center, fraction of stage
+    maxTiltDeg: 0        // set to e.g. 2 for a slight scattered-photo tilt
+  },
+
+  // src is relative to index.html. alt is read by screen readers.
+  images: [
+    { src: "img/pompeii-courtyard.webp", alt: "Painted Roman courtyard with blue lion fountains" },
+    { src: "img/diogenes.webp", alt: "Diogenes in his jar, watched by women on the steps" },
+    { src: "img/nyse.webp", alt: "American flag across the New York Stock Exchange facade" },
+    { src: "img/washington-crossing.webp", alt: "Washington crossing the Delaware" },
+    { src: "img/alexander-mosaic.webp", alt: "Alexander the Great, detail of the Pompeii mosaic" },
+    { src: "img/moon-landing.webp", alt: "Astronaut standing on the Moon" },
+    { src: "img/meadow.webp", alt: "Woman spinning in an alpine meadow" },
+    { src: "img/minuteman.webp", alt: "Continental soldier holding a pine tree flag" },
+    { src: "img/euv-cleanroom.webp", alt: "Lithography machine in a semiconductor cleanroom" },
+    { src: "img/david.webp", alt: "Michelangelo's David" },
+    { src: "img/horse-soldiers-group.webp", alt: "Special forces team with Afghan allies" },
+    { src: "img/reaper.webp", alt: "Reaper drone in flight" },
+    { src: "img/horse-soldiers-ride.webp", alt: "Riders on horseback crossing a dry hillside" },
+    { src: "img/halo-jump.webp", alt: "Two parachutists in freefall over desert terrain" },
+    { src: "img/trenton.webp", alt: "Battle of Trenton in the snow" },
+    { src: "img/declaration.webp", alt: "Presentation of the Declaration of Independence" },
+    { src: "img/omaha.webp", alt: "Soldiers in a landing craft approaching Omaha Beach" },
+    { src: "img/nagasaki.webp", alt: "Mushroom cloud over Nagasaki" },
+    { src: "img/dune-tower.webp", alt: "Tower on a Cape Cod dune at golden hour" },
+    { src: "img/outer-cape.webp", alt: "Outer Cape bluffs and beach" }
+  ]
+};
