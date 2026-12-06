@@ -50,6 +50,16 @@ test("cards always fit inside the stage, for any aspect and stage shape", () => 
   }
 });
 
+test("fullscreen mode fills the whole stage regardless of aspect", () => {
+  const rng = core.mulberry32(5);
+  for (const aspect of [0.5, 1, 2]) {
+    assert.deepEqual(
+      core.placeCard({ stageW: 1440, stageH: 900, aspect, stack: { ...stack, fullscreen: true }, rng }),
+      { x: 0, y: 0, w: 1440, h: 900, rot: 0 }
+    );
+  }
+});
+
 test("shipped config is valid", () => {
   global.window = {};
   require(path.join(__dirname, "..", "site", "config.js"));

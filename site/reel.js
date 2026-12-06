@@ -17,6 +17,7 @@
   document.getElementById("name").textContent = cfg.name || "";
   document.getElementById("tagline").textContent = cfg.tagline || "";
   document.title = cfg.name || document.title;
+  document.body.classList.toggle("fullscreen", !!cfg.stack.fullscreen);
 
   // Screen readers get the list once instead of a stream of changing alts.
   const list = document.getElementById("alt-list");

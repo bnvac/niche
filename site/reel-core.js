@@ -57,6 +57,7 @@
   // Where and how big a card goes. aspect = width / height of the image.
   // Cards cluster around the center, offset enough to overlap without hiding.
   function placeCard({ stageW, stageH, aspect, stack, rng }) {
+    if (stack.fullscreen) return { x: 0, y: 0, w: Math.round(stageW), h: Math.round(stageH), rot: 0 };
     const shortSide = Math.min(stageW, stageH);
     const size = stack.minSize + rng() * (stack.maxSize - stack.minSize);
     const longest = shortSide * size * 1.35;
@@ -97,6 +98,7 @@
     num("stack.maxSize", s.maxSize, 0.05, 1);
     num("stack.spread", s.spread, 0, 0.5);
     num("stack.maxTiltDeg", s.maxTiltDeg ?? 0, 0, 45);
+    if (s.fullscreen !== undefined && typeof s.fullscreen !== "boolean") errors.push("stack.fullscreen must be true or false");
     if (s.minSize > s.maxSize) errors.push("stack.minSize must not exceed stack.maxSize");
     if (!Array.isArray(cfg.images) || cfg.images.length === 0) {
       errors.push("images must be a non-empty list");

@@ -13,6 +13,7 @@ window.REEL_CONFIG = {
   },
 
   stack: {
+    fullscreen: true,    // true: every image fills the screen. false: overlapping collage
     maxCards: 6,         // how many images stay visible at once (oldest drop off)
     minSize: 0.42,       // card size as a fraction of the stage's shorter side
     maxSize: 0.62,
@@ -41,6 +42,21 @@ window.REEL_CONFIG = {
     { src: "img/omaha.webp", alt: "Soldiers in a landing craft approaching Omaha Beach" },
     { src: "img/nagasaki.webp", alt: "Mushroom cloud over Nagasaki" },
     { src: "img/dune-tower.webp", alt: "Tower on a Cape Cod dune at golden hour" },
-    { src: "img/outer-cape.webp", alt: "Outer Cape bluffs and beach" }
+    { src: "img/outer-cape.webp", alt: "Outer Cape bluffs and beach" },
+    { src: "img/f35-formation.webp", alt: "Four stealth fighters flying in formation over desert" },
+    { src: "img/sisyphus.webp", alt: "Titian's Sisyphus carrying the boulder" },
+    { src: "img/iss-crew.webp", alt: "Space station crew gathered together inside a module" },
+    { src: "img/iss-spacewalk.webp", alt: "Spacewalker on the robotic arm beside golden solar arrays" },
+    { src: "img/collision-event.webp", alt: "Particle collision event display with radiating tracks" },
+    { src: "img/se-cathedral.webp", alt: "Twin-spired cathedral framed by palm trees" },
+    { src: "img/hangar-drone.webp", alt: "Uncrewed jet in a dark hangar under an American flag" },
+    { src: "img/boxer.webp", alt: "Bruised boxer, grainy newsprint portrait" },
+    { src: "img/falcon-boosters.webp", alt: "Two rocket boosters landing side by side" },
+    { src: "img/night-crowd.webp", alt: "Man surrounded by reporters and phones in a crowd at night" },
+    { src: "img/bolivar.webp", alt: "Portrait of Simon Bolivar in uniform with sword" },
+    { src: "img/caracas-rally.webp", alt: "Huge rally crowd with Venezuelan flags" },
+    { src: "img/caribbean-beach.webp", alt: "Palm-lined Caribbean beach under a green hill" },
+    { src: "img/libya-2015.webp", alt: "Masked militants marching captives in orange along a Libyan beach, 2015" },
+    { src: "img/dc-protest.webp", alt: "Protest march with hand-painted banners in Washington" }
   ]
 };

@@ -10,7 +10,7 @@ Everything you would change lives in `site/config.js`:
 
 - `name`, `tagline`: text in the corner.
 - `timing`: flash speed, jitter, burst length, pause length.
-- `stack`: how many cards stay up, their size, how far they scatter, tilt.
+- `stack`: `fullscreen` (default true: every image fills the screen; false: overlapping collage), plus card count, size, scatter and tilt for collage mode.
 - `images`: the list. Drop a file in `site/img/` and add `{ src, alt }`.
 
 Resize new images before adding them (keeps the first load fast):
