@@ -5,10 +5,11 @@ window.REEL_CONFIG = {
   tagline: "things worth looking at",
 
   timing: {
-    flashMs: 130,        // average time between new images during a burst
-    flashJitter: 0.35,   // +/- fraction of flashMs, so the rhythm is not mechanical
-    burstLength: 9,      // images per burst before a pause
-    holdMs: 1400,        // pause on the last image of a burst
+    flashMs: 130,        // time each image stays up
+    flashJitter: 0,      // +/- fraction of flashMs; 0 keeps a steady beat
+    burstLength: 0,      // images per burst before a hold; 0 means never hold
+    holdMs: 1400,        // hold length when burstLength > 0
+    startAfter: 4,       // start once this many images have loaded; the rest join as they arrive
     reducedMotionMs: 2600 // interval used when the visitor prefers reduced motion
   },
 
@@ -57,6 +58,7 @@ window.REEL_CONFIG = {
     { src: "img/caracas-rally.webp", alt: "Huge rally crowd with Venezuelan flags" },
     { src: "img/caribbean-beach.webp", alt: "Palm-lined Caribbean beach under a green hill" },
     { src: "img/libya-2015.webp", alt: "Masked militants marching captives in orange along a Libyan beach, 2015" },
-    { src: "img/dc-protest.webp", alt: "Protest march with hand-painted banners in Washington" }
+    { src: "img/dc-protest.webp", alt: "Protest march with hand-painted banners in Washington" },
+    { src: "img/cecot.webp", alt: "Officials walking through a new prison cellblock lined with riot police" }
   ]
 };

@@ -36,6 +36,12 @@ test("delay holds at the end of each burst and stays within jitter otherwise", (
   }
 });
 
+test("steady timing never holds and never drifts", () => {
+  const rng = core.mulberry32(6);
+  const steady = { ...timing, flashJitter: 0, burstLength: 0 };
+  for (let step = 1; step <= 500; step++) assert.equal(core.nextDelay(steady, step, rng), 130);
+});
+
 test("cards always fit inside the stage, for any aspect and stage shape", () => {
   const rng = core.mulberry32(4);
   for (const [stageW, stageH] of [[1440, 900], [390, 844], [800, 800]]) {

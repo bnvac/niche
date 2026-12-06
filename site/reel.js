@@ -1,4 +1,4 @@
-// DOM side of the reel: preload, stack cards, schedule flashes, handle pause.
+// DOM side of the reel: load images, place cards, schedule flashes, pause on space.
 (function () {
   "use strict";
   const core = window.ReelCore;
@@ -31,40 +31,56 @@
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const rng = Math.random;
 
-  async function preload(images) {
-    const results = await Promise.all(
-      images.map(async ({ src, alt }) => {
-        const el = new Image();
-        el.src = src;
-        try {
-          await el.decode();
-          return { src, alt, aspect: el.naturalWidth / el.naturalHeight };
-        } catch {
-          console.warn("reel: could not load " + src + ", skipping it");
-          return null;
-        }
-      })
-    );
-    return results.filter(Boolean);
-  }
+  // Load every image in the background. The reel starts once startAfter of them
+  // are decoded; later ones join the rotation as they arrive, in config order.
+  const loaded = [];
+  let started = false;
+  let failed = 0;
+  const startAfter = Math.min(cfg.timing.startAfter ?? 4, cfg.images.length);
 
-  function start(loaded) {
-    if (loaded.length === 0) {
-      status.textContent = "no images could be loaded";
-      status.classList.add("error");
-      return;
-    }
+  cfg.images.forEach(({ src, alt }) => {
+    const el = new Image();
+    el.src = src;
+    el.decode().then(
+      () => {
+        loaded.push({ src, alt, aspect: el.naturalWidth / el.naturalHeight });
+        if (!started && loaded.length >= startAfter) start();
+      },
+      () => {
+        console.warn("reel: could not load " + src + ", skipping it");
+        failed += 1;
+        if (failed === cfg.images.length) {
+          status.textContent = "no images could be loaded";
+          status.classList.add("error");
+        } else if (!started && loaded.length + failed === cfg.images.length && loaded.length) {
+          start();
+        }
+      }
+    );
+  });
+
+  function start() {
+    started = true;
     status.textContent = "";
     document.body.classList.add("ready");
 
-    const deck = core.createDeck(loaded.length, rng);
+    // A fresh shuffled pass whenever more images have arrived.
+    let deckSize = 0;
+    let deck = null;
+    const nextIndex = () => {
+      if (loaded.length !== deckSize) {
+        deckSize = loaded.length;
+        deck = core.createDeck(deckSize, rng);
+      }
+      return deck();
+    };
     const cards = [];
     let step = 0;
     let timer = null;
     let paused = false;
 
     function show() {
-      const item = loaded[deck()];
+      const item = loaded[nextIndex()];
       const rect = stage.getBoundingClientRect();
       const p = core.placeCard({
         stageW: rect.width,
@@ -84,7 +100,7 @@
       stage.appendChild(card);
       cards.push(card);
 
-      const limit = reduced.matches ? 2 : cfg.stack.maxCards;
+      const limit = reduced.matches || cfg.stack.fullscreen ? 2 : cfg.stack.maxCards;
       while (cards.length > limit) cards.shift().remove();
     }
 
@@ -105,7 +121,6 @@
       if (!paused && !document.hidden) tick();
     }
 
-    stage.addEventListener("click", () => setPaused(!paused));
     document.addEventListener("keydown", (e) => {
       if (e.code === "Space" || e.key === "k") {
         e.preventDefault();
@@ -132,6 +147,4 @@
 
     tick();
   }
-
-  preload(cfg.images).then(start);
 })();

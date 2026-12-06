@@ -91,6 +91,7 @@
     num("timing.flashJitter", t.flashJitter, 0, 0.9);
     num("timing.burstLength", t.burstLength, 0, 1000);
     num("timing.holdMs", t.holdMs, 0, 60000);
+    num("timing.startAfter", t.startAfter ?? 4, 1, 1000);
     num("timing.reducedMotionMs", t.reducedMotionMs, 200, 60000);
     const s = cfg.stack || {};
     num("stack.maxCards", s.maxCards, 1, 50);

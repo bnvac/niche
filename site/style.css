@@ -20,7 +20,6 @@ main { position: relative; height: 100%; }
 #stage {
   position: absolute;
   inset: 4vmin;
-  cursor: pointer;
 }
 
 .card {
