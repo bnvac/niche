@@ -11,7 +11,7 @@ Everything you would change lives in `site/config.js`:
 - `name`, `tagline`: text in the corner.
 - `timing`: flash speed, jitter, burst length, pause length.
 - `stack`: `fullscreen` (default true: every image fills the screen; false: overlapping collage), plus card count, size, scatter and tilt for collage mode.
-- `images`: the list. Drop a file in `site/img/` and add `{ src, alt }`.
+- `images`: the list. Drop a file in `site/img/` and add `{ src, alt, focus }`. `focus: [x, y]` is the percent spot (e.g. a face) kept nearest screen center when the image is cropped to fill; leave it out to center.
 
 Resize new images before adding them (keeps the first load fast):
 

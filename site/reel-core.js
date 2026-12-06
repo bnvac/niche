@@ -82,6 +82,22 @@
     return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), rot };
   }
 
+  // object-position for a cover-fitted image so that its focus point (percent
+  // of the image, [x, y]) lands as close to the center of the stage as the
+  // image's edges allow. Returns [x%, y%] for CSS.
+  function focusPosition({ stageW, stageH, aspect, focus }) {
+    if (!focus) return [50, 50];
+    const coverW = aspect > stageW / stageH ? stageH * aspect : stageW;
+    const coverH = aspect > stageW / stageH ? stageH : stageW / aspect;
+    const axis = (container, rendered, f) => {
+      const overflow = rendered - container;
+      if (overflow <= 0.5) return 50;
+      const shift = clamp(container / 2 - (f / 100) * rendered, -overflow, 0);
+      return Math.round((-shift / overflow) * 1000) / 10 + 0;
+    };
+    return [axis(stageW, coverW, focus[0]), axis(stageH, coverH, focus[1])];
+  }
+
   // Fail fast on a broken config instead of animating garbage.
   function validateConfig(cfg) {
     const errors = [];
@@ -112,10 +128,16 @@
       cfg.images.forEach((img, i) => {
         if (!img || typeof img.src !== "string" || !img.src) errors.push(`images[${i}].src is required`);
         if (!img || typeof img.alt !== "string") errors.push(`images[${i}].alt is required (use "" for decorative)`);
+        if (img && img.focus !== undefined) {
+          const f = img.focus;
+          if (!Array.isArray(f) || f.length !== 2 || f.some((v) => typeof v !== "number" || v < 0 || v > 100)) {
+            errors.push(`images[${i}].focus must be [x, y] percentages between 0 and 100`);
+          }
+        }
       });
     }
     return errors;
   }
 
-  return { mulberry32, shuffle, createPicker, nextDelay, placeCard, validateConfig };
+  return { mulberry32, shuffle, createPicker, nextDelay, placeCard, focusPosition, validateConfig };
 });

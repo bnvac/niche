@@ -40,12 +40,12 @@
   const startAfter = Math.min(cfg.timing.startAfter ?? 4, cfg.images.length);
 
   // Load in a random order each visit so the opening frames differ too.
-  core.shuffle(cfg.images, rng).forEach(({ src, alt }) => {
+  core.shuffle(cfg.images, rng).forEach(({ src, alt, focus }) => {
     const el = new Image();
     el.src = src;
     el.decode().then(
       () => {
-        loaded.push({ src, alt, aspect: el.naturalWidth / el.naturalHeight });
+        loaded.push({ src, alt, focus, aspect: el.naturalWidth / el.naturalHeight });
         picker.add(loaded.length - 1);
         if (!started && loaded.length >= startAfter) start();
       },
@@ -87,6 +87,8 @@
       card.src = item.src;
       card.alt = "";
       card.decoding = "sync";
+      const [fx, fy] = core.focusPosition({ stageW: p.w, stageH: p.h, aspect: item.aspect, focus: item.focus });
+      card.style.objectPosition = `${fx}% ${fy}%`;
       card.style.width = p.w + "px";
       card.style.height = p.h + "px";
       card.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rot}deg)`;

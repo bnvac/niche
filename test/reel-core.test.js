@@ -78,6 +78,25 @@ test("fullscreen mode fills the whole stage regardless of aspect", () => {
   }
 });
 
+test("focus point lands at stage center when the image has room to move", () => {
+  // Portrait 3:4 image on a 16:10 stage: rendered 1440x1920, 1020px of vertical overflow.
+  const [x, y] = core.focusPosition({ stageW: 1440, stageH: 900, aspect: 0.75, focus: [47, 40] });
+  assert.equal(x, 50, "no horizontal overflow, so x is irrelevant");
+  const rendered = 1920, overflow = rendered - 900;
+  const shift = -(y / 100) * overflow;
+  assert.ok(Math.abs(0.4 * rendered + shift - 450) < 2, "focus row sits at screen middle");
+});
+
+test("focus near an edge clamps instead of showing past the image", () => {
+  assert.deepEqual(core.focusPosition({ stageW: 1440, stageH: 900, aspect: 0.75, focus: [50, 2] }), [50, 0]);
+  assert.deepEqual(core.focusPosition({ stageW: 1440, stageH: 900, aspect: 0.75, focus: [50, 99] }), [50, 100]);
+  assert.deepEqual(core.focusPosition({ stageW: 390, stageH: 844, aspect: 1.6, focus: [10, 50] })[0], 0);
+});
+
+test("no focus means centered", () => {
+  assert.deepEqual(core.focusPosition({ stageW: 1440, stageH: 900, aspect: 2 }), [50, 50]);
+});
+
 test("shipped config is valid", () => {
   global.window = {};
   require(path.join(__dirname, "..", "site", "config.js"));
@@ -88,9 +107,10 @@ test("validation reports bad values instead of accepting them", () => {
   const errs = core.validateConfig({
     timing: { ...timing, flashMs: -5 },
     stack: { ...stack, minSize: 0.9, maxSize: 0.5 },
-    images: [{ alt: "no src" }],
+    images: [{ alt: "no src" }, { src: "a.webp", alt: "", focus: [120, 5] }],
   });
   assert.ok(errs.some((e) => e.startsWith("timing.flashMs")));
   assert.ok(errs.some((e) => e.includes("minSize must not exceed")));
   assert.ok(errs.some((e) => e.startsWith("images[0].src")));
+  assert.ok(errs.some((e) => e.startsWith("images[1].focus")));
 });
